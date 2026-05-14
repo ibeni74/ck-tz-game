@@ -1,4 +1,4 @@
-const CACHE = "ck-tz-game-v1";
+const CACHE = "ck-tz-game-v2";
 const ASSETS = [
   "./",
   "./index.html",

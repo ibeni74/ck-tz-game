@@ -597,7 +597,6 @@ const wordsTZ = [
   { full: "Reiz",     gap: "Rei_",     correct: "z",  wrong: "tz", rule: "lang",       emoji: "🌶️" },
   { full: "Schwanz",  gap: "Schwan_",  correct: "z",  wrong: "tz", rule: "konsonant", emoji: "🐒" },
   { full: "Walzer",   gap: "Wal_er",   correct: "z",  wrong: "tz", rule: "konsonant", emoji: "🎼" },
-  { full: "Polizei",  gap: "Poli_ei",  correct: "z",  wrong: "tz", rule: "lang",       emoji: "🚓" },
   { full: "Münze",    gap: "Mün_e",    correct: "z",  wrong: "tz", rule: "konsonant", emoji: "🪙" },
   { full: "Lenz",     gap: "Len_",     correct: "z",  wrong: "tz", rule: "konsonant", emoji: "🌷" },
   { full: "Stolz",    gap: "Stol_",    correct: "z",  wrong: "tz", rule: "konsonant", emoji: "🦚" },
@@ -629,11 +628,26 @@ const wordsAdvancedCK = [
     explanation: "Musik-Fremdwort aus dem Lateinischen — 'kk'", fremdwort: true },
   { full: "Akkordeon",gap: "A__ordeon",correct: "kk", wrong: "ck", rule: "fremdwort", emoji: "🪗",
     explanation: "Fremdwort — daher 'kk' statt 'ck'", fremdwort: true },
-  // Einzel-k bei Fremdwörtern (Regelbruch!)
-  { full: "Kakao",    gap: "Ka_ao",    correct: "k",  wrong: "ck", rule: "fremdwort", emoji: "🍫",
+  // Einzel-k bei Fremdwörtern (Regelbruch nach kurzem Vokal!)
+  { full: "Kakao",      gap: "Ka_ao",      correct: "k", wrong: "ck", rule: "fremdwort", emoji: "🍫",
     explanation: "Fremdwort — bleibt 'k', auch wenn die Regel 'ck' sagen würde", fremdwort: true },
-  { full: "Wok",      gap: "Wo_",      correct: "k",  wrong: "ck", rule: "fremdwort", emoji: "🥘",
+  { full: "Wok",        gap: "Wo_",        correct: "k", wrong: "ck", rule: "fremdwort", emoji: "🥘",
     explanation: "Asiatisches Fremdwort — bleibt 'k' obwohl kurzer Vokal", fremdwort: true },
+  { full: "Doktor",     gap: "Do_tor",     correct: "k", wrong: "ck", rule: "fremdwort", emoji: "👨‍⚕️",
+    explanation: "Lateinisches Fremdwort — bleibt 'k' obwohl kurzes o", fremdwort: true },
+  { full: "Paket",      gap: "Pa_et",      correct: "k", wrong: "ck", rule: "fremdwort", emoji: "📦",
+    explanation: "Fremdwort aus dem Französischen — bleibt 'k'", fremdwort: true },
+  { full: "Rekord",     gap: "Re_ord",     correct: "k", wrong: "ck", rule: "fremdwort", emoji: "🏅",
+    explanation: "Fremdwort aus dem Englischen — bleibt 'k' obwohl kurzes e", fremdwort: true },
+  { full: "Risiko",     gap: "Risi_o",     correct: "k", wrong: "ck", rule: "fremdwort", emoji: "🎲",
+    explanation: "Fremdwort aus dem Italienischen — bleibt 'k'", fremdwort: true },
+  { full: "Schokolade", gap: "Scho_olade", correct: "k", wrong: "ck", rule: "fremdwort", emoji: "🍫",
+    explanation: "Fremdwort aus dem Spanisch-Aztekischen — bleibt 'k'", fremdwort: true },
+  // Einzel-k bei Fremdwörtern (regel-konform, aber gut zu üben)
+  { full: "Musik",      gap: "Musi_",      correct: "k", wrong: "ck", rule: "fremdwort", emoji: "🎵",
+    explanation: "Fremdwort aus dem Griechischen — 'k' (langes i davor passt zur Regel)", fremdwort: true },
+  { full: "Fabrik",     gap: "Fabri_",     correct: "k", wrong: "ck", rule: "fremdwort", emoji: "🏭",
+    explanation: "Fremdwort aus dem Französischen — 'k' (langes i davor passt zur Regel)", fremdwort: true },
 ];
 
 const wordsAdvancedTZ = [
@@ -648,11 +662,26 @@ const wordsAdvancedTZ = [
     explanation: "Englisches Fremdwort — daher 'zz'", fremdwort: true },
   { full: "Mezzo",    gap: "Me__o",    correct: "zz", wrong: "tz", rule: "fremdwort", emoji: "🎤",
     explanation: "Italienisches Musikwort — 'zz'", fremdwort: true },
-  // Einzel-z bei Fremdwörtern (Regelbruch!)
+  // Einzel-z bei Fremdwörtern (Regelbruch nach kurzem Vokal!)
   { full: "Quiz",     gap: "Qui_",     correct: "z",  wrong: "tz", rule: "fremdwort", emoji: "❓",
     explanation: "Englisches Fremdwort — bleibt 'z' obwohl kurzer Vokal", fremdwort: true },
   { full: "Jazz",     gap: "Ja__",     correct: "zz", wrong: "tz", rule: "fremdwort", emoji: "🎷",
     explanation: "Englisches Fremdwort — 'zz' statt 'tz'", fremdwort: true },
+  { full: "Prozent",  gap: "Pro_ent",  correct: "z",  wrong: "tz", rule: "fremdwort", emoji: "💯",
+    explanation: "Fremdwort aus dem Italienischen — bleibt 'z' obwohl kurzes o", fremdwort: true },
+  { full: "Medizin",  gap: "Medi_in",  correct: "z",  wrong: "tz", rule: "fremdwort", emoji: "💊",
+    explanation: "Lateinisches Fremdwort — bleibt 'z' obwohl kurzes i", fremdwort: true },
+  { full: "Rezept",   gap: "Re_ept",   correct: "z",  wrong: "tz", rule: "fremdwort", emoji: "📋",
+    explanation: "Lateinisches Fremdwort — bleibt 'z' obwohl kurzes e", fremdwort: true },
+  { full: "sozial",   gap: "so_ial",   correct: "z",  wrong: "tz", rule: "fremdwort", emoji: "🤝",
+    explanation: "Lateinisches Fremdwort — bleibt 'z' obwohl kurzes o", fremdwort: true },
+  { full: "Dezember", gap: "De_ember", correct: "z",  wrong: "tz", rule: "fremdwort", emoji: "🎄",
+    explanation: "Lateinisches Fremdwort — bleibt 'z' obwohl kurzes e", fremdwort: true },
+  { full: "Polizei",  gap: "Poli_ei",  correct: "z",  wrong: "tz", rule: "fremdwort", emoji: "🚓",
+    explanation: "Lateinisches Fremdwort — bleibt 'z'", fremdwort: true },
+  // Einzel-z bei Fremdwörtern (regel-konform, aber gut zu üben)
+  { full: "Notiz",    gap: "Noti_",    correct: "z",  wrong: "tz", rule: "fremdwort", emoji: "📝",
+    explanation: "Lateinisches Fremdwort — 'z' (langes i davor passt zur Regel)", fremdwort: true },
 ];
 
 // ============ REGEL-FRAGEN (zwischendurch) ============
@@ -1109,8 +1138,18 @@ helpBtn.addEventListener("click", () => {
       <p>
         <span class="example">Kakao 🍫</span>
         <span class="example">Wok 🥘</span>
+        <span class="example">Doktor 👨‍⚕️</span>
+        <span class="example">Paket 📦</span>
+        <span class="example">Rekord 🏅</span>
+        <span class="example">Risiko 🎲</span>
+        <span class="example">Schokolade 🍫</span>
       </p>
-      <p>💡 Beim Spiel siehst du dann ein <b>🌶️ FREMDWORT</b>-Badge — Achtung!</p>
+      <p>Manche Fremdwörter folgen auch der Regel:</p>
+      <p>
+        <span class="example">Musik 🎵</span>
+        <span class="example">Fabrik 🏭</span>
+      </p>
+      <p>💡 Beim Spiel siehst du ein <b>🌶️ FREMDWORT</b>-Badge — Achtung, Ausnahme!</p>
     `;
   } else {
     modalTitle.textContent = "Die z / tz Regel 📚";
@@ -1155,8 +1194,18 @@ helpBtn.addEventListener("click", () => {
       <p><b>Einzel-z (Ausnahme):</b> Eigentlich müsste "tz" hin, ist aber nur "z":</p>
       <p>
         <span class="example">Quiz ❓</span>
+        <span class="example">Prozent 💯</span>
+        <span class="example">Medizin 💊</span>
+        <span class="example">Rezept 📋</span>
+        <span class="example">sozial 🤝</span>
+        <span class="example">Dezember 🎄</span>
+        <span class="example">Polizei 🚓</span>
       </p>
-      <p>💡 Beim Spiel siehst du dann ein <b>🌶️ FREMDWORT</b>-Badge — Achtung!</p>
+      <p>Manche Fremdwörter folgen auch der Regel:</p>
+      <p>
+        <span class="example">Notiz 📝</span>
+      </p>
+      <p>💡 Beim Spiel siehst du ein <b>🌶️ FREMDWORT</b>-Badge — Achtung, Ausnahme!</p>
     `;
   }
   modalBg.classList.add("open");
