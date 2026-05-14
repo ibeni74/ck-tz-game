@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Rechtschreib-Boss 😈 — k/ck & z/tz</title>
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#6c5ce7" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="ck/tz Boss" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<link rel="icon" type="image/svg+xml" href="icon.svg" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png" />
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    background: radial-gradient(ellipse at top, #2d3047 0%, #1a1a2e 50%, #0f0f1e 100%);
+    transition: background 0.5s ease;
+    color: #f1f2f6;
+    user-select: none;
+    -webkit-user-select: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 16px;
+  }
+  body.correct { background: radial-gradient(ellipse at center, #00b894 0%, #006e5c 70%, #003d33 100%); }
+  body.wrong   { background: radial-gradient(ellipse at center, #d63031 0%, #8b1a1a 70%, #4a0e0e 100%); }
+
+  .app {
+    width: 100%;
+    max-width: 540px;
+    background: rgba(255,255,255,0.97);
+    border-radius: 28px;
+    padding: 22px 22px 26px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 0 2px rgba(108,92,231,0.3);
+    position: relative;
+    overflow: hidden;
+    color: #2d3436;
+  }
+  .level-badge {
+    position: absolute;
+    top: 0; left: 0;
+    background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+    color: white;
+    font-weight: 900;
+    font-size: 13px;
+    padding: 6px 14px 6px 12px;
+    border-radius: 0 0 14px 0;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .highscore {
+    position: absolute;
+    top: 0; right: 0;
+    background: linear-gradient(135deg, #fdcb6e, #e17055);
+    color: white;
+    font-weight: 900;
+    font-size: 13px;
+    padding: 6px 12px 6px 14px;
+    border-radius: 0 0 0 14px;
+    letter-spacing: 1px;
+  }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 26px 0 14px;
+  }
+  .score {
+    font-weight: 800;
+    font-size: 18px;
+    background: #fdcb6e;
+    padding: 6px 14px;
+    border-radius: 20px;
+    box-shadow: 0 3px 0 #e1a93a;
+  }
+  .streak {
+    font-weight: 800;
+    font-size: 18px;
+    background: #74b9ff;
+    color: white;
+    padding: 6px 14px;
+    border-radius: 20px;
+    box-shadow: 0 3px 0 #3a8bd6;
+  }
+  .streak.cold { background: #b2bec3; box-shadow: 0 3px 0 #7a8485; }
+
+  .toggle {
+    display: flex;
+    background: #f1f2f6;
+    border-radius: 16px;
+    padding: 4px;
+    margin-bottom: 18px;
+    box-shadow: inset 0 2px 5px rgba(0,0,0,0.08);
+  }
+  .toggle button {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    background: transparent;
+    border-radius: 12px;
+    font-weight: 800;
+    font-size: 16px;
+    color: #636e72;
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+  .toggle button.active {
+    background: white;
+    color: #2d3436;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.12);
+    transform: scale(1.02);
+  }
+
+  .mascot {
+    text-align: center;
+    font-size: 72px;
+    margin: 4px 0 8px;
+    transition: transform 0.3s;
+    display: inline-block;
+    width: 100%;
+  }
+  .mascot.happy { animation: hop 0.5s ease; }
+  .mascot.sad   { animation: shake 0.5s ease; }
+  @keyframes hop {
+    0%,100% { transform: translateY(0) rotate(0); }
+    25% { transform: translateY(-18px) rotate(-10deg); }
+    50% { transform: translateY(-30px) rotate(10deg); }
+    75% { transform: translateY(-12px) rotate(-5deg); }
+  }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20% { transform: translateX(-10px) rotate(-5deg); }
+    40% { transform: translateX(10px) rotate(5deg); }
+    60% { transform: translateX(-8px) rotate(-3deg); }
+    80% { transform: translateX(8px) rotate(3deg); }
+  }
+
+  .speech {
+    text-align: center;
+    font-size: 18px;
+    font-weight: 700;
+    color: #2d3436;
+    min-height: 26px;
+    margin-bottom: 14px;
+  }
+
+  .word-card {
+    background: white;
+    border-radius: 20px;
+    padding: 26px 16px;
+    text-align: center;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    margin-bottom: 14px;
+    border: 4px dashed #fdcb6e;
+    position: relative;
+  }
+  .fremdwort-badge {
+    display: none;
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(135deg, #fd79a8, #e84393);
+    color: white;
+    font-weight: 900;
+    font-size: 12px;
+    padding: 5px 14px;
+    border-radius: 20px;
+    letter-spacing: 1.5px;
+    box-shadow: 0 4px 12px rgba(232,67,147,0.4);
+    white-space: nowrap;
+    animation: badgePulse 1.2s infinite;
+  }
+  .fremdwort-badge.show { display: block; }
+  @keyframes badgePulse {
+    0%,100% { transform: translateX(-50%) scale(1); }
+    50% { transform: translateX(-50%) scale(1.06); }
+  }
+  .word {
+    font-size: 44px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    color: #2d3436;
+  }
+  .word .gap {
+    display: inline-block;
+    min-width: 60px;
+    color: #d63031;
+    background: #ffeaa7;
+    padding: 0 8px;
+    border-radius: 8px;
+    margin: 0 4px;
+    animation: pulse 1.5s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+  }
+  .hint {
+    font-size: 14px;
+    color: #636e72;
+    margin-top: 10px;
+    font-style: italic;
+  }
+  .speaker-btn {
+    margin-top: 14px;
+    background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 12px 24px;
+    font-size: 22px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #4834d4, 0 6px 16px rgba(108,92,231,0.4);
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+  .speaker-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #4834d4;
+  }
+  .speaker-btn.playing {
+    animation: speakerPulse 0.6s infinite;
+  }
+  @keyframes speakerPulse {
+    0%,100% { transform: scale(1); box-shadow: 0 4px 0 #4834d4, 0 0 0 0 rgba(108,92,231,0.6); }
+    50% { transform: scale(1.05); box-shadow: 0 4px 0 #4834d4, 0 0 0 16px rgba(108,92,231,0); }
+  }
+
+  .choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  .choice {
+    padding: 22px;
+    border: none;
+    border-radius: 18px;
+    background: white;
+    font-size: 42px;
+    font-weight: 900;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 6px 0 rgba(0,0,0,0.15), 0 8px 20px rgba(0,0,0,0.1);
+    transition: all 0.15s;
+    color: #2d3436;
+  }
+  .choice:active:not(:disabled) {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 rgba(0,0,0,0.15);
+  }
+  .choice.correct {
+    background: #55efc4;
+    color: white;
+    animation: bounce 0.5s;
+  }
+  .choice.wrong {
+    background: #ff7675;
+    color: white;
+    animation: wobble 0.4s;
+  }
+  @keyframes bounce {
+    0%,100% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+  }
+  @keyframes wobble {
+    0%,100% { transform: rotate(0); }
+    25% { transform: rotate(-5deg); }
+    75% { transform: rotate(5deg); }
+  }
+  .choice:disabled { cursor: default; }
+
+  .rule-box {
+    background: #dfe6e9;
+    border-radius: 16px;
+    padding: 14px 16px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #2d3436;
+    line-height: 1.4;
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .rule-box.show-rule { background: #ffeaa7; }
+
+  .top-actions {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+    z-index: 10;
+  }
+  .top-actions button {
+    background: #6c5ce7;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    font-size: 16px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #4834d4;
+  }
+  .top-actions button.stats { background: #00b894; box-shadow: 0 3px 0 #00866c; }
+
+  /* Statistik */
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    background: #f1f2f6;
+    border-radius: 10px;
+    margin-bottom: 6px;
+    font-size: 14px;
+  }
+  .stat-big {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    margin: 12px 0 14px;
+  }
+  .stat-big > div {
+    background: #f1f2f6;
+    border-radius: 14px;
+    padding: 12px 6px;
+    text-align: center;
+  }
+  .stat-big .num { font-size: 28px; font-weight: 900; line-height: 1; }
+  .stat-big .lbl { font-size: 11px; color: #636e72; margin-top: 4px; text-transform: uppercase; letter-spacing: 1px; }
+  .stat-big .ok .num { color: #00b894; }
+  .stat-big .err .num { color: #d63031; }
+  .stat-big .pct .num { color: #6c5ce7; }
+  .reset-btn {
+    margin-top: 10px;
+    background: #ff7675;
+    color: white;
+    border: none;
+    padding: 10px;
+    border-radius: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    width: 100%;
+    font-family: inherit;
+  }
+
+  /* Confetti */
+  .confetti {
+    position: fixed;
+    top: -20px;
+    width: 12px;
+    height: 12px;
+    pointer-events: none;
+    z-index: 100;
+    animation: fall 1.5s linear forwards;
+  }
+  @keyframes fall {
+    0% { transform: translateY(0) rotate(0); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* Regel-Modal */
+  .modal-bg {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.6);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    padding: 20px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: white;
+    border-radius: 24px;
+    padding: 24px;
+    max-width: 480px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    color: #2d3436;
+  }
+  .modal h2 { margin-bottom: 12px; font-size: 22px; color: #2d3436; }
+  .modal h3 { margin: 14px 0 6px; color: #6c5ce7; }
+  .modal p, .modal li { font-size: 15px; line-height: 1.5; margin-bottom: 6px; color: #2d3436; }
+  .modal ul { margin-left: 20px; }
+  .modal .close {
+    margin-top: 16px;
+    background: #6c5ce7;
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 14px;
+    font-weight: 800;
+    font-size: 16px;
+    cursor: pointer;
+    width: 100%;
+  }
+  .example { background: #ffeaa7; padding: 8px 12px; border-radius: 8px; display: inline-block; margin: 4px 4px 4px 0; font-weight: 700; color: #2d3436; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="level-badge">LVL <span id="level">1</span></div>
+  <div class="highscore">🏆 <span id="highscore">0</span></div>
+  <div class="top-actions">
+    <button id="helpBtn" title="Regel ansehen">?</button>
+    <button class="stats" id="statsBtn" title="Statistik">📊</button>
+  </div>
+
+  <header>
+    <div class="score">⭐ <span id="score">0</span></div>
+    <div class="streak cold" id="streakBox">🔥 <span id="streak">0</span></div>
+  </header>
+
+  <div class="toggle">
+    <button id="mode-ck" class="active">k / ck</button>
+    <button id="mode-tz">z / tz</button>
+  </div>
+
+  <div class="mascot" id="mascot">🐸</div>
+  <div class="speech" id="speech">Welcher Buchstabe passt? 🤔</div>
+
+  <div class="word-card">
+    <div class="fremdwort-badge" id="fremdwortBadge">🌶️ FREMDWORT — Ausnahme!</div>
+    <div class="word" id="word"></div>
+    <button class="speaker-btn" id="speakerBtn">🔊 Wort anhören</button>
+    <div class="hint" id="hint"></div>
+  </div>
+
+  <div class="choices">
+    <button class="choice" id="choice1"></button>
+    <button class="choice" id="choice2"></button>
+  </div>
+
+  <div class="rule-box" id="ruleBox">Drück auf den richtigen Buchstaben! 👆</div>
+</div>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <h2 id="modalTitle">Die Regel 📚</h2>
+    <div id="modalContent"></div>
+    <button class="close" id="modalClose">Alles klar! 👍</button>
+  </div>
+</div>
+
+<div class="modal-bg" id="statsBg">
+  <div class="modal">
+    <h2>📊 Deine Statistik</h2>
+    <div id="statsContent"></div>
+    <button class="close" id="statsClose">Schließen 👍</button>
+    <button class="reset-btn" id="statsReset">🗑️ Statistik zurücksetzen</button>
+  </div>
+</div>
+
+<script>
+// ============ WÖRTERLISTEN ============
+// Format: { word: "Mü_e", correct: "ck", wrong: "k", full: "Mücke", rule: "kurz" | "lang" }
+
+const wordsCK = [
+  // kurzer Vokal → ck
+  { full: "Mücke",      gap: "Mü__e",       correct: "ck", wrong: "k", rule: "kurz", emoji: "🦟" },
+  { full: "Zucker",     gap: "Zu__er",      correct: "ck", wrong: "k", rule: "kurz", emoji: "🍬" },
+  { full: "Jacke",      gap: "Ja__e",       correct: "ck", wrong: "k", rule: "kurz", emoji: "🧥" },
+  { full: "Decke",      gap: "De__e",       correct: "ck", wrong: "k", rule: "kurz", emoji: "🛏️" },
+  { full: "Glocke",     gap: "Glo__e",      correct: "ck", wrong: "k", rule: "kurz", emoji: "🔔" },
+  { full: "Hocker",     gap: "Ho__er",      correct: "ck", wrong: "k", rule: "kurz", emoji: "🪑" },
+  { full: "Wecker",     gap: "We__er",      correct: "ck", wrong: "k", rule: "kurz", emoji: "⏰" },
+  { full: "Bäcker",     gap: "Bä__er",      correct: "ck", wrong: "k", rule: "kurz", emoji: "🥐" },
+  { full: "lecker",     gap: "le__er",      correct: "ck", wrong: "k", rule: "kurz", emoji: "😋" },
+  { full: "Stock",      gap: "Sto__",       correct: "ck", wrong: "k", rule: "kurz", emoji: "🪵" },
+  { full: "Sack",       gap: "Sa__",        correct: "ck", wrong: "k", rule: "kurz", emoji: "💰" },
+  { full: "Brücke",     gap: "Brü__e",      correct: "ck", wrong: "k", rule: "kurz", emoji: "🌉" },
+  { full: "Stück",      gap: "Stü__",       correct: "ck", wrong: "k", rule: "kurz", emoji: "🍰" },
+  { full: "Druck",      gap: "Dru__",       correct: "ck", wrong: "k", rule: "kurz", emoji: "🖨️" },
+  { full: "Rücken",     gap: "Rü__en",      correct: "ck", wrong: "k", rule: "kurz", emoji: "🧍" },
+  { full: "packen",     gap: "pa__en",      correct: "ck", wrong: "k", rule: "kurz", emoji: "📦" },
+  { full: "Schreck",    gap: "Schre__",     correct: "ck", wrong: "k", rule: "kurz", emoji: "😱" },
+  { full: "Ecke",       gap: "E__e",        correct: "ck", wrong: "k", rule: "kurz", emoji: "📐" },
+  { full: "schmecken",  gap: "schme__en",   correct: "ck", wrong: "k", rule: "kurz", emoji: "👅" },
+  { full: "Lücke",      gap: "Lü__e",       correct: "ck", wrong: "k", rule: "kurz", emoji: "🕳️" },
+  { full: "Glück",      gap: "Glü__",       correct: "ck", wrong: "k", rule: "kurz", emoji: "🍀" },
+  { full: "Trick",      gap: "Tri__",       correct: "ck", wrong: "k", rule: "kurz", emoji: "🎩" },
+  { full: "Rock",       gap: "Ro__",        correct: "ck", wrong: "k", rule: "kurz", emoji: "👗" },
+  { full: "knacken",    gap: "kna__en",     correct: "ck", wrong: "k", rule: "kurz", emoji: "🥜" },
+  { full: "Schnecke",   gap: "Schne__e",    correct: "ck", wrong: "k", rule: "kurz", emoji: "🐌" },
+  { full: "Hecke",      gap: "He__e",       correct: "ck", wrong: "k", rule: "kurz", emoji: "🌳" },
+  { full: "blicken",    gap: "bli__en",     correct: "ck", wrong: "k", rule: "kurz", emoji: "👁️" },
+  { full: "verstecken", gap: "verste__en",  correct: "ck", wrong: "k", rule: "kurz", emoji: "🙈" },
+  { full: "Heuschrecke",gap: "Heuschre__e", correct: "ck", wrong: "k", rule: "kurz", emoji: "🦗" },
+  { full: "Müllsack",   gap: "Müllsa__",    correct: "ck", wrong: "k", rule: "kurz", emoji: "🗑️" },
+  { full: "Socke",      gap: "So__e",       correct: "ck", wrong: "k", rule: "kurz", emoji: "🧦" },
+
+  // langer Vokal / nach Konsonant → k
+  { full: "Haken",     gap: "Ha_en",     correct: "k",  wrong: "ck", rule: "lang",       emoji: "🪝" },
+  { full: "Wolke",     gap: "Wol_e",     correct: "k",  wrong: "ck", rule: "konsonant",  emoji: "☁️" },
+  { full: "Funke",     gap: "Fun_e",     correct: "k",  wrong: "ck", rule: "konsonant",  emoji: "✨" },
+  { full: "danke",     gap: "dan_e",     correct: "k",  wrong: "ck", rule: "konsonant",  emoji: "🙏" },
+  { full: "Park",      gap: "Par_",      correct: "k",  wrong: "ck", rule: "konsonant",  emoji: "🌳" },
+  { full: "stark",     gap: "star_",     correct: "k",  wrong: "ck", rule: "konsonant",  emoji: "💪" },
+  { full: "Marke",     gap: "Mar_e",     correct: "k",  wrong: "ck", rule: "konsonant",  emoji: "🏷️" },
+  { full: "krank",     gap: "kran_",     correct: "k",  wrong: "ck", rule: "konsonant",  emoji: "🤒" },
+  { full: "Bank",      gap: "Ban_",      correct: "k",  wrong: "ck", rule: "konsonant",  emoji: "🏦" },
+  { full: "Volk",      gap: "Vol_",      correct: "k",  wrong: "ck", rule: "konsonant",  emoji: "👥" },
+  { full: "Werk",      gap: "Wer_",      correct: "k",  wrong: "ck", rule: "konsonant",  emoji: "🔧" },
+  { full: "Vulkan",    gap: "Vul_an",    correct: "k",  wrong: "ck", rule: "konsonant",  emoji: "🌋" },
+  { full: "Spuk",      gap: "Spu_",      correct: "k",  wrong: "ck", rule: "lang",       emoji: "👻" },
+  { full: "Schrank",   gap: "Schran_",   correct: "k",  wrong: "ck", rule: "konsonant",  emoji: "🚪" },
+  { full: "Maske",     gap: "Mas_e",     correct: "k",  wrong: "ck", rule: "konsonant",  emoji: "🎭" },
+  { full: "Onkel",     gap: "On_el",     correct: "k",  wrong: "ck", rule: "konsonant",  emoji: "👨" },
+  { full: "Trank",     gap: "Tran_",     correct: "k",  wrong: "ck", rule: "konsonant",  emoji: "🧪" },
+  { full: "Anker",     gap: "An_er",     correct: "k",  wrong: "ck", rule: "konsonant",  emoji: "⚓" },
+  { full: "Imker",     gap: "Im_er",     correct: "k",  wrong: "ck", rule: "konsonant",  emoji: "🐝" },
+  { full: "Tank",      gap: "Tan_",      correct: "k",  wrong: "ck", rule: "konsonant",  emoji: "⛽" },
+  { full: "denken",    gap: "den_en",    correct: "k",  wrong: "ck", rule: "konsonant",  emoji: "🤔" },
+  { full: "schenken",  gap: "schen_en",  correct: "k",  wrong: "ck", rule: "konsonant",  emoji: "🎁" },
+  { full: "winken",    gap: "win_en",    correct: "k",  wrong: "ck", rule: "konsonant",  emoji: "👋" },
+  { full: "sinken",    gap: "sin_en",    correct: "k",  wrong: "ck", rule: "konsonant",  emoji: "⬇️" },
+  { full: "trinken",   gap: "trin_en",   correct: "k",  wrong: "ck", rule: "konsonant",  emoji: "🥤" },
+  { full: "merken",    gap: "mer_en",    correct: "k",  wrong: "ck", rule: "konsonant",  emoji: "🧠" },
+  { full: "parken",    gap: "par_en",    correct: "k",  wrong: "ck", rule: "konsonant",  emoji: "🚗" },
+  { full: "dunkel",    gap: "dun_el",    correct: "k",  wrong: "ck", rule: "konsonant",  emoji: "🌑" },
+  { full: "Funken",    gap: "Fun_en",    correct: "k",  wrong: "ck", rule: "konsonant",  emoji: "🔥" },
+  { full: "Apotheke",  gap: "Apothe_e",  correct: "k",  wrong: "ck", rule: "lang",       emoji: "💊" },
+  { full: "Streik",    gap: "Strei_",    correct: "k",  wrong: "ck", rule: "lang",       emoji: "✊" },
+  { full: "Laken",     gap: "La_en",     correct: "k",  wrong: "ck", rule: "lang",       emoji: "🛏️" },
+  { full: "lenken",    gap: "len_en",    correct: "k",  wrong: "ck", rule: "konsonant",  emoji: "🚙" },
+];
+
+const wordsTZ = [
+  // kurzer Vokal → tz
+  { full: "Katze",      gap: "Ka__e",      correct: "tz", wrong: "z", rule: "kurz", emoji: "🐈" },
+  { full: "Mütze",      gap: "Mü__e",      correct: "tz", wrong: "z", rule: "kurz", emoji: "🧢" },
+  { full: "Witz",       gap: "Wi__",       correct: "tz", wrong: "z", rule: "kurz", emoji: "🤣" },
+  { full: "Platz",      gap: "Pla__",      correct: "tz", wrong: "z", rule: "kurz", emoji: "🏟️" },
+  { full: "Pfütze",     gap: "Pfü__e",     correct: "tz", wrong: "z", rule: "kurz", emoji: "💧" },
+  { full: "Schatz",     gap: "Scha__",     correct: "tz", wrong: "z", rule: "kurz", emoji: "💎" },
+  { full: "Spatz",      gap: "Spa__",      correct: "tz", wrong: "z", rule: "kurz", emoji: "🐦" },
+  { full: "Hitze",      gap: "Hi__e",      correct: "tz", wrong: "z", rule: "kurz", emoji: "🔥" },
+  { full: "Blitz",      gap: "Bli__",      correct: "tz", wrong: "z", rule: "kurz", emoji: "⚡" },
+  { full: "sitzen",     gap: "si__en",     correct: "tz", wrong: "z", rule: "kurz", emoji: "🪑" },
+  { full: "putzen",     gap: "pu__en",     correct: "tz", wrong: "z", rule: "kurz", emoji: "🧹" },
+  { full: "kratzen",    gap: "kra__en",    correct: "tz", wrong: "z", rule: "kurz", emoji: "🐱" },
+  { full: "schwitzen",  gap: "schwi__en",  correct: "tz", wrong: "z", rule: "kurz", emoji: "💦" },
+  { full: "glitzern",   gap: "gli__ern",   correct: "tz", wrong: "z", rule: "kurz", emoji: "✨" },
+  { full: "jetzt",      gap: "je__t",      correct: "tz", wrong: "z", rule: "kurz", emoji: "⏱️" },
+  { full: "Kratzer",    gap: "Kra__er",    correct: "tz", wrong: "z", rule: "kurz", emoji: "🩹" },
+  { full: "Fratze",     gap: "Fra__e",     correct: "tz", wrong: "z", rule: "kurz", emoji: "😜" },
+  { full: "Spritze",    gap: "Spri__e",    correct: "tz", wrong: "z", rule: "kurz", emoji: "💉" },
+  { full: "blitzen",    gap: "bli__en",    correct: "tz", wrong: "z", rule: "kurz", emoji: "⛈️" },
+  { full: "Klotz",      gap: "Klo__",      correct: "tz", wrong: "z", rule: "kurz", emoji: "🧱" },
+  { full: "Netz",       gap: "Ne__",       correct: "tz", wrong: "z", rule: "kurz", emoji: "🕸️" },
+  { full: "Trotz",      gap: "Tro__",      correct: "tz", wrong: "z", rule: "kurz", emoji: "😤" },
+  { full: "Schlitz",    gap: "Schli__",    correct: "tz", wrong: "z", rule: "kurz", emoji: "🪛" },
+  { full: "Schmutz",    gap: "Schmu__",    correct: "tz", wrong: "z", rule: "kurz", emoji: "💩" },
+  { full: "Stütze",     gap: "Stü__e",     correct: "tz", wrong: "z", rule: "kurz", emoji: "🩼" },
+  { full: "Hetze",      gap: "He__e",      correct: "tz", wrong: "z", rule: "kurz", emoji: "🏃" },
+  { full: "spritzen",   gap: "spri__en",   correct: "tz", wrong: "z", rule: "kurz", emoji: "🚿" },
+  { full: "Schnitzel",  gap: "Schni__el",  correct: "tz", wrong: "z", rule: "kurz", emoji: "🍖" },
+  { full: "Fetzen",     gap: "Fe__en",     correct: "tz", wrong: "z", rule: "kurz", emoji: "📜" },
+  { full: "Sitz",       gap: "Si__",       correct: "tz", wrong: "z", rule: "kurz", emoji: "💺" },
+
+  // langer Vokal / nach Konsonant → z
+  { full: "Kranz",    gap: "Kran_",    correct: "z",  wrong: "tz", rule: "konsonant", emoji: "🎄" },
+  { full: "Salz",     gap: "Sal_",     correct: "z",  wrong: "tz", rule: "konsonant", emoji: "🧂" },
+  { full: "Pflanze",  gap: "Pflan_e",  correct: "z",  wrong: "tz", rule: "konsonant", emoji: "🌱" },
+  { full: "Herz",     gap: "Her_",     correct: "z",  wrong: "tz", rule: "konsonant", emoji: "❤️" },
+  { full: "schwarz",  gap: "schwar_",  correct: "z",  wrong: "tz", rule: "konsonant", emoji: "⚫" },
+  { full: "ganz",     gap: "gan_",     correct: "z",  wrong: "tz", rule: "konsonant", emoji: "💯" },
+  { full: "Tanz",     gap: "Tan_",     correct: "z",  wrong: "tz", rule: "konsonant", emoji: "💃" },
+  { full: "Pelz",     gap: "Pel_",     correct: "z",  wrong: "tz", rule: "konsonant", emoji: "🧥" },
+  { full: "Holz",     gap: "Hol_",     correct: "z",  wrong: "tz", rule: "konsonant", emoji: "🪵" },
+  { full: "Kreuz",    gap: "Kreu_",    correct: "z",  wrong: "tz", rule: "lang",       emoji: "➕" },
+  { full: "Pilz",     gap: "Pil_",     correct: "z",  wrong: "tz", rule: "konsonant", emoji: "🍄" },
+  { full: "kurz",     gap: "kur_",     correct: "z",  wrong: "tz", rule: "konsonant", emoji: "📏" },
+  { full: "März",     gap: "Mär_",     correct: "z",  wrong: "tz", rule: "konsonant", emoji: "📅" },
+  { full: "Schmerz",  gap: "Schmer_",  correct: "z",  wrong: "tz", rule: "konsonant", emoji: "😖" },
+  { full: "Reiz",     gap: "Rei_",     correct: "z",  wrong: "tz", rule: "lang",       emoji: "🌶️" },
+  { full: "Schwanz",  gap: "Schwan_",  correct: "z",  wrong: "tz", rule: "konsonant", emoji: "🐒" },
+  { full: "Walzer",   gap: "Wal_er",   correct: "z",  wrong: "tz", rule: "konsonant", emoji: "🎼" },
+  { full: "Polizei",  gap: "Poli_ei",  correct: "z",  wrong: "tz", rule: "lang",       emoji: "🚓" },
+  { full: "Münze",    gap: "Mün_e",    correct: "z",  wrong: "tz", rule: "konsonant", emoji: "🪙" },
+  { full: "Lenz",     gap: "Len_",     correct: "z",  wrong: "tz", rule: "konsonant", emoji: "🌷" },
+  { full: "Stolz",    gap: "Stol_",    correct: "z",  wrong: "tz", rule: "konsonant", emoji: "🦚" },
+  { full: "Gewürz",   gap: "Gewür_",   correct: "z",  wrong: "tz", rule: "konsonant", emoji: "🌶️" },
+  { full: "duzen",    gap: "du_en",    correct: "z",  wrong: "tz", rule: "lang",       emoji: "🗣️" },
+  { full: "heizen",   gap: "hei_en",   correct: "z",  wrong: "tz", rule: "lang",       emoji: "🔥" },
+  { full: "reizen",   gap: "rei_en",   correct: "z",  wrong: "tz", rule: "lang",       emoji: "😠" },
+  { full: "Erz",      gap: "Er_",      correct: "z",  wrong: "tz", rule: "konsonant",  emoji: "⛏️" },
+  { full: "Harz",     gap: "Har_",     correct: "z",  wrong: "tz", rule: "konsonant",  emoji: "🌲" },
+  { full: "Wurzel",   gap: "Wur_el",   correct: "z",  wrong: "tz", rule: "konsonant",  emoji: "🥕" },
+  { full: "Lanze",    gap: "Lan_e",    correct: "z",  wrong: "tz", rule: "konsonant",  emoji: "🗡️" },
+  { full: "Glanz",    gap: "Glan_",    correct: "z",  wrong: "tz", rule: "konsonant",  emoji: "✨" },
+  { full: "Schmalz",  gap: "Schmal_",  correct: "z",  wrong: "tz", rule: "konsonant",  emoji: "🧈" },
+  { full: "Geiz",     gap: "Gei_",     correct: "z",  wrong: "tz", rule: "lang",       emoji: "🤑" },
+  { full: "Würze",    gap: "Wür_e",    correct: "z",  wrong: "tz", rule: "konsonant",  emoji: "🌿" },
+  { full: "schmerzen",gap: "schmer_en",correct: "z",  wrong: "tz", rule: "konsonant",  emoji: "🤕" },
+  { full: "tanzen",   gap: "tan_en",   correct: "z",  wrong: "tz", rule: "konsonant",  emoji: "🕺" },
+  { full: "salzen",   gap: "sal_en",   correct: "z",  wrong: "tz", rule: "konsonant",  emoji: "🧂" },
+];
+
+// ============ FREMDWÖRTER (Pro-Level, ab Level 3) ============
+const wordsAdvancedCK = [
+  // kk – Doppel-K bei Fremdwörtern
+  { full: "Mokka",    gap: "Mo__a",    correct: "kk", wrong: "ck", rule: "fremdwort", emoji: "☕",
+    explanation: "Italienisches Fremdwort — daher 'kk' statt 'ck'", fremdwort: true },
+  { full: "Akku",     gap: "A__u",     correct: "kk", wrong: "ck", rule: "fremdwort", emoji: "🔋",
+    explanation: "Fremdwort (kurz für Akkumulator) — daher 'kk'", fremdwort: true },
+  { full: "Akkord",   gap: "A__ord",   correct: "kk", wrong: "ck", rule: "fremdwort", emoji: "🎸",
+    explanation: "Musik-Fremdwort aus dem Lateinischen — 'kk'", fremdwort: true },
+  { full: "Akkordeon",gap: "A__ordeon",correct: "kk", wrong: "ck", rule: "fremdwort", emoji: "🪗",
+    explanation: "Fremdwort — daher 'kk' statt 'ck'", fremdwort: true },
+  // Einzel-k bei Fremdwörtern (Regelbruch!)
+  { full: "Kakao",    gap: "Ka_ao",    correct: "k",  wrong: "ck", rule: "fremdwort", emoji: "🍫",
+    explanation: "Fremdwort — bleibt 'k', auch wenn die Regel 'ck' sagen würde", fremdwort: true },
+  { full: "Wok",      gap: "Wo_",      correct: "k",  wrong: "ck", rule: "fremdwort", emoji: "🥘",
+    explanation: "Asiatisches Fremdwort — bleibt 'k' obwohl kurzer Vokal", fremdwort: true },
+];
+
+const wordsAdvancedTZ = [
+  // zz – Doppel-Z bei Fremdwörtern
+  { full: "Pizza",    gap: "Pi__a",    correct: "zz", wrong: "tz", rule: "fremdwort", emoji: "🍕",
+    explanation: "Italienisches Fremdwort — daher 'zz' statt 'tz'", fremdwort: true },
+  { full: "Skizze",   gap: "Ski__e",   correct: "zz", wrong: "tz", rule: "fremdwort", emoji: "✏️",
+    explanation: "Fremdwort aus dem Italienischen — 'zz'", fremdwort: true },
+  { full: "Razzia",   gap: "Ra__ia",   correct: "zz", wrong: "tz", rule: "fremdwort", emoji: "🚨",
+    explanation: "Fremdwort aus dem Arabischen — 'zz'", fremdwort: true },
+  { full: "Puzzle",   gap: "Pu__le",   correct: "zz", wrong: "tz", rule: "fremdwort", emoji: "🧩",
+    explanation: "Englisches Fremdwort — daher 'zz'", fremdwort: true },
+  { full: "Mezzo",    gap: "Me__o",    correct: "zz", wrong: "tz", rule: "fremdwort", emoji: "🎤",
+    explanation: "Italienisches Musikwort — 'zz'", fremdwort: true },
+  // Einzel-z bei Fremdwörtern (Regelbruch!)
+  { full: "Quiz",     gap: "Qui_",     correct: "z",  wrong: "tz", rule: "fremdwort", emoji: "❓",
+    explanation: "Englisches Fremdwort — bleibt 'z' obwohl kurzer Vokal", fremdwort: true },
+  { full: "Jazz",     gap: "Ja__",     correct: "zz", wrong: "tz", rule: "fremdwort", emoji: "🎷",
+    explanation: "Englisches Fremdwort — 'zz' statt 'tz'", fremdwort: true },
+];
+
+// ============ REGEL-FRAGEN (zwischendurch) ============
+const ruleQuestionsCK = [
+  { q: "Was kommt nach einem KURZEN Vokal (a, e, i, o, u)?", correct: "ck", wrong: "k" },
+  { q: "Was kommt nach einem LANGEN Vokal?",                  correct: "k",  wrong: "ck" },
+  { q: "Was kommt nach einem KONSONANT (l, n, r)?",           correct: "k",  wrong: "ck" },
+  { q: "Was kommt nach 'au', 'ei', 'eu'?",                    correct: "k",  wrong: "ck" },
+  { q: "Mü__e – das ü ist KURZ. Was kommt?",                  correct: "ck", wrong: "k" },
+  { q: "Spu__ – das u ist LANG. Was kommt?",                  correct: "k",  wrong: "ck" },
+  { q: "Wol__e – nach dem 'l' (Konsonant). Was kommt?",       correct: "k",  wrong: "ck" },
+  { q: "Sto__ – das o ist KURZ. Was kommt?",                  correct: "ck", wrong: "k" },
+  { q: "Kro__e – das o ist LANG. Was kommt?",                 correct: "k",  wrong: "ck" },
+  { q: "Strei__ – nach 'ei' (Doppellaut). Was kommt?",        correct: "k",  wrong: "ck" },
+];
+
+const ruleQuestionsTZ = [
+  { q: "Was kommt nach einem KURZEN Vokal (a, e, i, o, u)?", correct: "tz", wrong: "z" },
+  { q: "Was kommt nach einem LANGEN Vokal?",                  correct: "z",  wrong: "tz" },
+  { q: "Was kommt nach einem KONSONANT (l, n, r)?",           correct: "z",  wrong: "tz" },
+  { q: "Was kommt nach 'au', 'ei', 'eu'?",                    correct: "z",  wrong: "tz" },
+  { q: "Ka__e – das a ist KURZ. Was kommt?",                  correct: "tz", wrong: "z" },
+  { q: "Sal__ – nach dem 'l' (Konsonant). Was kommt?",        correct: "z",  wrong: "tz" },
+  { q: "Kreu__ – nach 'eu' (Doppellaut). Was kommt?",         correct: "z",  wrong: "tz" },
+  { q: "Bli__ – das i ist KURZ. Was kommt?",                  correct: "tz", wrong: "z" },
+  { q: "Tan__ – nach dem 'n' (Konsonant). Was kommt?",        correct: "z",  wrong: "tz" },
+  { q: "Hei__en – das ei ist ein Doppellaut. Was kommt?",     correct: "z",  wrong: "tz" },
+];
+
+// ============ JUBEL & TROST ============
+const cheers = [
+  "BÄM! 💥", "GG! 🎮", "Easy! 😎", "Boss-Move! 👑",
+  "Krass! 🔥", "Auf gehts! 🚀", "Du Maschine! 🤖", "Voll der Move! 🕺",
+  "Brain! 🧠", "Headshot! 🎯", "Skill! ⚡", "Sauber! ✨",
+  "Ehrenmann! 🤝", "Pro-Move! 🏆", "Diggi du! 💪", "Combo! 🎰"
+];
+const flops = [
+  "Hä?! 🫠", "Nope. 🙃", "Daneben. 🎲", "F. 💀",
+  "Naja... 🤷", "Bro... 😩", "Kein Plan? 🤔", "Schau hin! 👀",
+  "Mimimi 🥲", "Ouch. 🩹", "Knapp daneben. 🎯", "Try again! 🔄"
+];
+
+const mascots = ["😈", "👽", "🤖", "🦖", "🐲", "👻", "🤡", "🦝", "🐙", "💀", "👹", "🥷", "🧙", "🐺"];
+
+// Level-Spruche bei Level-Up
+const levelUpCheers = [
+  "🎉 LEVEL UP! Du steigst auf! 🎉",
+  "⚡ NEUES LEVEL! Du wirst krasser! ⚡",
+  "🏆 BOSS-MODUS aktiviert! 🏆",
+  "🚀 Power-Up! Nächstes Level! 🚀"
+];
+
+// ============ STATE ============
+let mode = "ck"; // "ck" oder "tz"
+let score = 0;
+let streak = 0;
+let level = 1;
+let highscore = parseInt(localStorage.getItem("ckTzHighscore") || "0", 10);
+let stats = JSON.parse(localStorage.getItem("ckTzStats") || "null") || {
+  total: 0, correct: 0, wrong: 0,
+  byMode: { ck: {correct:0, wrong:0}, tz: {correct:0, wrong:0} },
+  byWord: {},
+  byRule: { correct: 0, wrong: 0 } // Regelfragen separat
+};
+function saveStats() { localStorage.setItem("ckTzStats", JSON.stringify(stats)); }
+function recordAnswer(isCorrect) {
+  stats.total++;
+  if (isCorrect) {
+    stats.correct++;
+    stats.byMode[mode].correct++;
+  } else {
+    stats.wrong++;
+    stats.byMode[mode].wrong++;
+  }
+  if (isRuleRound) {
+    stats.byRule[isCorrect ? "correct" : "wrong"]++;
+  } else {
+    const key = currentWord.full;
+    if (!stats.byWord[key]) stats.byWord[key] = { correct: 0, wrong: 0, mode };
+    stats.byWord[key][isCorrect ? "correct" : "wrong"]++;
+  }
+  saveStats();
+}
+let currentWord = null;
+let answered = false;
+let recentWords = []; // letzte Wörter zum Vermeiden von Wiederholungen
+let recentRules = []; // letzte Regel-Fragen
+let roundsSinceRule = 0; // wie viele Wort-Runden seit letzter Regelfrage
+let isRuleRound = false;
+
+// ============ DOM ============
+const wordEl    = document.getElementById("word");
+const hintEl    = document.getElementById("hint");
+const c1        = document.getElementById("choice1");
+const c2        = document.getElementById("choice2");
+const scoreEl   = document.getElementById("score");
+const streakEl  = document.getElementById("streak");
+const streakBox = document.getElementById("streakBox");
+const mascotEl  = document.getElementById("mascot");
+const speechEl  = document.getElementById("speech");
+const ruleBox   = document.getElementById("ruleBox");
+const modeCK    = document.getElementById("mode-ck");
+const modeTZ    = document.getElementById("mode-tz");
+const helpBtn   = document.getElementById("helpBtn");
+const modalBg   = document.getElementById("modalBg");
+const modalTitle= document.getElementById("modalTitle");
+const modalContent = document.getElementById("modalContent");
+const modalClose = document.getElementById("modalClose");
+const levelEl   = document.getElementById("level");
+const highscoreEl = document.getElementById("highscore");
+const speakerBtn = document.getElementById("speakerBtn");
+const fremdwortBadge = document.getElementById("fremdwortBadge");
+
+highscoreEl.textContent = highscore;
+
+// ============ TEXT-TO-SPEECH (Deutsch) ============
+let germanVoice = null;
+function loadVoices() {
+  const voices = speechSynthesis.getVoices();
+  // bevorzugt deutsche Stimmen
+  germanVoice = voices.find(v => v.lang === "de-DE" && v.name.toLowerCase().includes("anna"))
+             || voices.find(v => v.lang === "de-DE")
+             || voices.find(v => v.lang.startsWith("de"))
+             || null;
+}
+if ("speechSynthesis" in window) {
+  loadVoices();
+  speechSynthesis.onvoiceschanged = loadVoices;
+}
+
+function speakWord(word) {
+  if (!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(word);
+  u.lang = "de-DE";
+  u.rate = 0.85;
+  u.pitch = 1.05;
+  if (germanVoice) u.voice = germanVoice;
+  speakerBtn.classList.add("playing");
+  u.onend = () => speakerBtn.classList.remove("playing");
+  u.onerror = () => speakerBtn.classList.remove("playing");
+  speechSynthesis.speak(u);
+}
+
+speakerBtn.addEventListener("click", () => {
+  if (currentWord) speakWord(currentWord.full);
+});
+
+// ============ SOUND (kleine Pieptöne via Web Audio) ============
+let audioCtx = null;
+function beep(freq, dur = 150, type = "sine", vol = 0.15) {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.value = vol;
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur/1000);
+    osc.stop(audioCtx.currentTime + dur/1000);
+  } catch(e){}
+}
+function soundCorrect() {
+  beep(523, 100); setTimeout(() => beep(659, 100), 100); setTimeout(() => beep(784, 200), 200);
+}
+function soundWrong() {
+  beep(200, 200, "sawtooth", 0.12);
+}
+
+// ============ KONFETTI ============
+function confetti() {
+  const colors = ["#fdcb6e","#e17055","#74b9ff","#a29bfe","#fd79a8","#55efc4","#ffeaa7"];
+  for (let i = 0; i < 30; i++) {
+    const c = document.createElement("div");
+    c.className = "confetti";
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.background = colors[Math.floor(Math.random()*colors.length)];
+    c.style.animationDelay = (Math.random() * 0.3) + "s";
+    c.style.animationDuration = (1 + Math.random()) + "s";
+    if (Math.random() > 0.5) c.style.borderRadius = "50%";
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 2000);
+  }
+}
+
+// ============ SPIEL-LOGIK ============
+function pickWord() {
+  const baseList = mode === "ck" ? wordsCK : wordsTZ;
+  const advList  = mode === "ck" ? wordsAdvancedCK : wordsAdvancedTZ;
+  // Ab Level 3: 25% Chance auf Fremdwort. Ab Level 5: 35%.
+  const advChance = level >= 5 ? 0.35 : (level >= 3 ? 0.25 : 0);
+  const list = (Math.random() < advChance) ? advList : baseList;
+  let candidates = list.filter(w => !recentWords.includes(w.full));
+  if (candidates.length === 0) { recentWords = []; candidates = list; }
+  const word = candidates[Math.floor(Math.random() * candidates.length)];
+  recentWords.push(word.full);
+  if (recentWords.length > 6) recentWords.shift();
+  return word;
+}
+
+function pickRuleQuestion() {
+  const list = mode === "ck" ? ruleQuestionsCK : ruleQuestionsTZ;
+  let candidates = list.filter(q => !recentRules.includes(q.q));
+  if (candidates.length === 0) { recentRules = []; candidates = list; }
+  const q = candidates[Math.floor(Math.random() * candidates.length)];
+  recentRules.push(q.q);
+  if (recentRules.length > 4) recentRules.shift();
+  return q;
+}
+
+function shuffle(arr) {
+  return arr.map(x => [Math.random(), x]).sort((a,b) => a[0]-b[0]).map(p => p[1]);
+}
+
+function newRound() {
+  answered = false;
+
+  // ca. jede 4. Runde (nach mind. 3 Wort-Runden) eine Regelfrage
+  const wantRule = roundsSinceRule >= 3 && Math.random() < 0.35;
+
+  if (wantRule) {
+    isRuleRound = true;
+    roundsSinceRule = 0;
+    currentWord = pickRuleQuestion();
+    const renderedQ = currentWord.q.replace(/__/g, '<span class="gap">?</span>');
+    wordEl.innerHTML = `<span style="font-size:24px;line-height:1.3;display:block;">🧠 ${renderedQ}</span>`;
+    hintEl.textContent = "Regel-Frage – was stimmt?";
+    speakerBtn.style.display = "none";
+    speechEl.textContent = "Regel-Check! 🤓";
+    fremdwortBadge.classList.remove("show");
+  } else {
+    isRuleRound = false;
+    roundsSinceRule++;
+    currentWord = pickWord();
+    wordEl.innerHTML = currentWord.gap.replace("__", '<span class="gap">?</span>').replace(/_/g, '<span class="gap">?</span>');
+    hintEl.textContent = "👆 Wort anhören & richtig vervollständigen";
+    speakerBtn.style.display = "";
+    setTimeout(() => speakWord(currentWord.full), 250);
+    if (currentWord.fremdwort) {
+      fremdwortBadge.classList.add("show");
+      speechEl.textContent = "🌶️ Fremdwort! Regel gilt nicht!";
+    } else {
+      fremdwortBadge.classList.remove("show");
+      speechEl.textContent = "Was passt rein? 🎯";
+    }
+  }
+
+  const options = shuffle([currentWord.correct, currentWord.wrong]);
+  c1.textContent = options[0];
+  c2.textContent = options[1];
+  c1.className = "choice";
+  c2.className = "choice";
+  c1.disabled = false;
+  c2.disabled = false;
+
+  if (isRuleRound) {
+    mascotEl.textContent = "🧠";
+  } else if (currentWord.emoji) {
+    mascotEl.textContent = currentWord.emoji;
+  } else {
+    mascotEl.textContent = mascots[Math.floor(Math.random() * mascots.length)];
+  }
+  mascotEl.className = "mascot";
+  ruleBox.className = "rule-box";
+  ruleBox.textContent = "👇 Tipp auf den richtigen Buchstaben";
+  document.body.className = "";
+}
+
+function answer(btn, choice) {
+  if (answered) return;
+  answered = true;
+  c1.disabled = true;
+  c2.disabled = true;
+
+  const isCorrect = choice === currentWord.correct;
+  recordAnswer(isCorrect);
+
+  if (isCorrect) {
+    btn.classList.add("correct");
+    const points = 10 + Math.min(streak, 5) * 2;
+    score += points;
+    streak++;
+    scoreEl.textContent = score;
+    streakEl.textContent = streak;
+    if (streak >= 3) streakBox.classList.remove("cold"); else streakBox.classList.add("cold");
+    mascotEl.classList.add("happy");
+
+    // Combo-Spruch ab Streak 5
+    let spruch = cheers[Math.floor(Math.random() * cheers.length)];
+    if (streak >= 10) spruch = `🔥🔥🔥 ${streak}er-COMBO! UNSTOPPABLE! 🔥🔥🔥`;
+    else if (streak >= 5) spruch = `🔥 ${streak}er-Combo! ${spruch}`;
+    speechEl.textContent = spruch;
+
+    // Highscore prüfen
+    if (score > highscore) {
+      highscore = score;
+      localStorage.setItem("ckTzHighscore", String(highscore));
+      highscoreEl.textContent = highscore;
+    }
+
+    // Level-Up alle 100 Punkte
+    const newLevel = Math.floor(score / 100) + 1;
+    if (newLevel > level) {
+      level = newLevel;
+      levelEl.textContent = level;
+      speechEl.textContent = levelUpCheers[Math.floor(Math.random() * levelUpCheers.length)];
+      bigConfetti();
+      beep(523, 100); setTimeout(() => beep(659, 100), 80);
+      setTimeout(() => beep(784, 100), 160); setTimeout(() => beep(1047, 250), 240);
+    }
+
+    document.body.className = "correct";
+    soundCorrect();
+    if (streak >= 3) confetti();
+    showRule(true);
+  } else {
+    btn.classList.add("wrong");
+    const correctBtn = (c1.textContent === currentWord.correct) ? c1 : c2;
+    setTimeout(() => correctBtn.classList.add("correct"), 300);
+    streak = 0;
+    streakEl.textContent = 0;
+    streakBox.classList.add("cold");
+    mascotEl.classList.add("sad");
+    speechEl.textContent = flops[Math.floor(Math.random() * flops.length)];
+    document.body.className = "wrong";
+    soundWrong();
+    showRule(false);
+  }
+
+  setTimeout(newRound, isCorrect ? 1800 : 3200);
+}
+
+function bigConfetti() {
+  const colors = ["#fdcb6e","#e17055","#74b9ff","#a29bfe","#fd79a8","#55efc4","#ffeaa7","#6c5ce7"];
+  for (let i = 0; i < 80; i++) {
+    const c = document.createElement("div");
+    c.className = "confetti";
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.background = colors[Math.floor(Math.random()*colors.length)];
+    c.style.animationDelay = (Math.random() * 0.5) + "s";
+    c.style.animationDuration = (1.2 + Math.random() * 1.5) + "s";
+    c.style.width = (8 + Math.random() * 12) + "px";
+    c.style.height = c.style.width;
+    if (Math.random() > 0.5) c.style.borderRadius = "50%";
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 3000);
+  }
+}
+
+function showRule(correct) {
+  ruleBox.classList.add("show-rule");
+  let txt = "";
+
+  if (isRuleRound) {
+    // Regel-Frage: zeige die Regel kurz und knackig
+    txt = `📌 Richtig ist <b>"${currentWord.correct}"</b> — merk dir die Regel! 🧠`;
+    ruleBox.innerHTML = txt;
+    return;
+  }
+
+  if (currentWord.fremdwort) {
+    txt = `🌶️ <b>${currentWord.full}</b> — ${currentWord.explanation}`;
+    ruleBox.innerHTML = txt;
+    return;
+  }
+
+  if (mode === "ck") {
+    if (currentWord.correct === "ck") {
+      txt = `📌 <b>${currentWord.full}</b> → kurzer Vokal vor "ck"`;
+    } else if (currentWord.rule === "konsonant") {
+      txt = `📌 <b>${currentWord.full}</b> → nach Konsonant kommt "k"`;
+    } else {
+      txt = `📌 <b>${currentWord.full}</b> → langer Vokal, also "k"`;
+    }
+  } else {
+    if (currentWord.correct === "tz") {
+      txt = `📌 <b>${currentWord.full}</b> → kurzer Vokal vor "tz"`;
+    } else if (currentWord.rule === "konsonant") {
+      txt = `📌 <b>${currentWord.full}</b> → nach Konsonant kommt "z"`;
+    } else {
+      txt = `📌 <b>${currentWord.full}</b> → langer Vokal, also "z"`;
+    }
+  }
+  ruleBox.innerHTML = txt;
+}
+
+// ============ MODUS-WECHSEL ============
+function setMode(m) {
+  mode = m;
+  modeCK.classList.toggle("active", m === "ck");
+  modeTZ.classList.toggle("active", m === "tz");
+  streak = 0;
+  streakEl.textContent = 0;
+  streakBox.classList.add("cold");
+  recentWords = [];
+  recentRules = [];
+  roundsSinceRule = 0;
+  newRound();
+}
+
+modeCK.addEventListener("click", () => setMode("ck"));
+modeTZ.addEventListener("click", () => setMode("tz"));
+
+c1.addEventListener("click", () => answer(c1, c1.textContent));
+c2.addEventListener("click", () => answer(c2, c2.textContent));
+
+// ============ HILFE-MODAL ============
+helpBtn.addEventListener("click", () => {
+  if (mode === "ck") {
+    modalTitle.textContent = "Die k / ck Regel 📚";
+    modalContent.innerHTML = `
+      <h3>👉 Nach KURZEM Vokal: "ck"</h3>
+      <p>Wenn der Selbstlaut (a, e, i, o, u, ä, ö, ü) <b>kurz</b> klingt, schreibt man "ck".</p>
+      <p>
+        <span class="example">Mücke</span>
+        <span class="example">Zucker</span>
+        <span class="example">Jacke</span>
+        <span class="example">Stock</span>
+      </p>
+
+      <h3>👉 Nach LANGEM Vokal: "k"</h3>
+      <p>Wenn der Selbstlaut <b>lang</b> klingt, schreibt man nur "k".</p>
+      <p>
+        <span class="example">Haken</span>
+        <span class="example">Laken</span>
+        <span class="example">Spuk</span>
+        <span class="example">Apotheke</span>
+      </p>
+
+      <h3>👉 Nach Konsonant: "k"</h3>
+      <p>Wenn vor dem k-Laut ein Mitlaut steht (l, n, r ...), schreibt man "k".</p>
+      <p>
+        <span class="example">Wolke</span>
+        <span class="example">Park</span>
+        <span class="example">stark</span>
+        <span class="example">Bank</span>
+      </p>
+
+      <h3>🧠 Eselsbrücke</h3>
+      <p>"Kurz und knackig — ck! Lang und schlank — k!"</p>
+
+      <h3>🌶️ Pro-Level: Fremdwörter (ab Level 3)</h3>
+      <p>Manche Wörter kommen aus anderen Sprachen — da gilt die Regel <b>nicht</b>!</p>
+      <p><b>Doppel-K (kk):</b> In Fremdwörtern statt "ck":</p>
+      <p>
+        <span class="example">Mokka ☕</span>
+        <span class="example">Akku 🔋</span>
+        <span class="example">Akkord 🎸</span>
+      </p>
+      <p><b>Einzel-k (Ausnahme):</b> Eigentlich müsste "ck" hin, ist aber nur "k":</p>
+      <p>
+        <span class="example">Kakao 🍫</span>
+        <span class="example">Wok 🥘</span>
+      </p>
+      <p>💡 Beim Spiel siehst du dann ein <b>🌶️ FREMDWORT</b>-Badge — Achtung!</p>
+    `;
+  } else {
+    modalTitle.textContent = "Die z / tz Regel 📚";
+    modalContent.innerHTML = `
+      <h3>👉 Nach KURZEM Vokal: "tz"</h3>
+      <p>Wenn der Selbstlaut (a, e, i, o, u, ä, ö, ü) <b>kurz</b> klingt, schreibt man "tz".</p>
+      <p>
+        <span class="example">Katze</span>
+        <span class="example">Mütze</span>
+        <span class="example">Witz</span>
+        <span class="example">Blitz</span>
+      </p>
+
+      <h3>👉 Nach LANGEM Vokal: "z"</h3>
+      <p>Wenn der Selbstlaut <b>lang</b> klingt, schreibt man nur "z".</p>
+      <p>
+        <span class="example">Kreuz</span>
+        <span class="example">Reiz</span>
+      </p>
+
+      <h3>👉 Nach Konsonant: "z"</h3>
+      <p>Wenn vor dem z-Laut ein Mitlaut steht (l, n, r ...), schreibt man "z".</p>
+      <p>
+        <span class="example">Salz</span>
+        <span class="example">Herz</span>
+        <span class="example">Tanz</span>
+        <span class="example">Pilz</span>
+      </p>
+
+      <h3>🧠 Eselsbrücke</h3>
+      <p>"Kurz und spitz — tz! Lang oder Konsonant — z!"</p>
+
+      <h3>🌶️ Pro-Level: Fremdwörter (ab Level 3)</h3>
+      <p>Manche Wörter kommen aus anderen Sprachen — da gilt die Regel <b>nicht</b>!</p>
+      <p><b>Doppel-Z (zz):</b> In Fremdwörtern statt "tz":</p>
+      <p>
+        <span class="example">Pizza 🍕</span>
+        <span class="example">Skizze ✏️</span>
+        <span class="example">Puzzle 🧩</span>
+        <span class="example">Jazz 🎷</span>
+      </p>
+      <p><b>Einzel-z (Ausnahme):</b> Eigentlich müsste "tz" hin, ist aber nur "z":</p>
+      <p>
+        <span class="example">Quiz ❓</span>
+      </p>
+      <p>💡 Beim Spiel siehst du dann ein <b>🌶️ FREMDWORT</b>-Badge — Achtung!</p>
+    `;
+  }
+  modalBg.classList.add("open");
+});
+modalClose.addEventListener("click", () => modalBg.classList.remove("open"));
+modalBg.addEventListener("click", (e) => { if (e.target === modalBg) modalBg.classList.remove("open"); });
+
+// ============ STATISTIK-MODAL ============
+const statsBtn   = document.getElementById("statsBtn");
+const statsBg    = document.getElementById("statsBg");
+const statsClose = document.getElementById("statsClose");
+const statsReset = document.getElementById("statsReset");
+const statsContent = document.getElementById("statsContent");
+
+function renderStats() {
+  const pct = stats.total > 0 ? Math.round((stats.correct / stats.total) * 100) : 0;
+  const ckTotal = stats.byMode.ck.correct + stats.byMode.ck.wrong;
+  const tzTotal = stats.byMode.tz.correct + stats.byMode.tz.wrong;
+  const ckPct = ckTotal > 0 ? Math.round((stats.byMode.ck.correct / ckTotal) * 100) : 0;
+  const tzPct = tzTotal > 0 ? Math.round((stats.byMode.tz.correct / tzTotal) * 100) : 0;
+  const ruleTotal = stats.byRule.correct + stats.byRule.wrong;
+  const rulePct = ruleTotal > 0 ? Math.round((stats.byRule.correct / ruleTotal) * 100) : 0;
+
+  // Schwierigste Wörter (mind. 1× falsch, sortiert nach Fehlerquote)
+  const wordList = Object.entries(stats.byWord)
+    .filter(([, v]) => v.wrong > 0)
+    .map(([w, v]) => ({ w, ...v, totalTries: v.correct + v.wrong, errPct: v.wrong / (v.correct + v.wrong) }))
+    .sort((a, b) => b.wrong - a.wrong || b.errPct - a.errPct)
+    .slice(0, 5);
+
+  // Beste Wörter (immer richtig, mind. 2× geübt)
+  const bestList = Object.entries(stats.byWord)
+    .filter(([, v]) => v.wrong === 0 && v.correct >= 2)
+    .map(([w, v]) => ({ w, ...v }))
+    .sort((a, b) => b.correct - a.correct)
+    .slice(0, 5);
+
+  let html = `
+    <div class="stat-big">
+      <div class="ok"><div class="num">${stats.correct}</div><div class="lbl">Richtig</div></div>
+      <div class="err"><div class="num">${stats.wrong}</div><div class="lbl">Falsch</div></div>
+      <div class="pct"><div class="num">${pct}%</div><div class="lbl">Quote</div></div>
+    </div>
+
+    <h3>Pro Modus</h3>
+    <div class="stat-row"><span>k / ck</span><span><b>${stats.byMode.ck.correct}</b> ✅ &nbsp; <b>${stats.byMode.ck.wrong}</b> ❌ &nbsp; (${ckPct}%)</span></div>
+    <div class="stat-row"><span>z / tz</span><span><b>${stats.byMode.tz.correct}</b> ✅ &nbsp; <b>${stats.byMode.tz.wrong}</b> ❌ &nbsp; (${tzPct}%)</span></div>
+    <div class="stat-row"><span>🧠 Regel-Fragen</span><span><b>${stats.byRule.correct}</b> ✅ &nbsp; <b>${stats.byRule.wrong}</b> ❌ &nbsp; (${rulePct}%)</span></div>
+  `;
+
+  if (wordList.length > 0) {
+    html += `<h3>😤 Diese Wörter sind tricky:</h3>`;
+    wordList.forEach(item => {
+      html += `<div class="stat-row"><span><b>${item.w}</b></span><span>${item.correct} ✅ &nbsp; ${item.wrong} ❌</span></div>`;
+    });
+  }
+
+  if (bestList.length > 0) {
+    html += `<h3>🏆 Du beherrschst:</h3>`;
+    bestList.forEach(item => {
+      html += `<div class="stat-row"><span><b>${item.w}</b></span><span>${item.correct}× ✅</span></div>`;
+    });
+  }
+
+  if (stats.total === 0) {
+    html = `<p style="text-align:center;padding:20px;color:#636e72;">Noch keine Daten — spiel ein paar Runden! 🎮</p>`;
+  }
+
+  statsContent.innerHTML = html;
+}
+
+statsBtn.addEventListener("click", () => {
+  renderStats();
+  statsBg.classList.add("open");
+});
+statsClose.addEventListener("click", () => statsBg.classList.remove("open"));
+statsBg.addEventListener("click", (e) => { if (e.target === statsBg) statsBg.classList.remove("open"); });
+statsReset.addEventListener("click", () => {
+  if (confirm("Wirklich alle Statistiken löschen?")) {
+    stats = {
+      total: 0, correct: 0, wrong: 0,
+      byMode: { ck: {correct:0, wrong:0}, tz: {correct:0, wrong:0} },
+      byWord: {}, byRule: { correct: 0, wrong: 0 }
+    };
+    saveStats();
+    renderStats();
+  }
+});
+
+// ============ START ============
+newRound();
+
+// ============ SERVICE WORKER (Offline-Modus) ============
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("service-worker.js").catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
